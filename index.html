@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz das Formas Nominais</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            background-image: radial-gradient(circle, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .header {
+            background-color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        #question-text {
+            font-size: 1.8rem;
+            color: #333;
+            margin: 0;
+        }
+
+        .highlight {
+            color: #ff5722;
+            text-decoration: underline;
+        }
+
+        #options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 30px 20px;
+            font-size: 1.3rem;
+            font-family: inherit;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+            transition: transform 0.1s, box-shadow 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 120px;
+            animation: popIn 0.5s ease-out backwards;
+        }
+
+        .option-btn:active {
+            transform: translateY(6px);
+            box-shadow: none;
+        }
+
+        /* Cores estilo gamificação */
+        .red {
+            background-color: #e21b3c;
+            box-shadow: 0 6px 0 #b0152e;
+        }
+
+        .blue {
+            background-color: #1368ce;
+            box-shadow: 0 6px 0 #0f51a1;
+        }
+
+        .green {
+            background-color: #26890c;
+            box-shadow: 0 6px 0 #1d6a09;
+        }
+
+        .yellow {
+            background-color: #d89e00;
+            box-shadow: 0 6px 0 #a87b00;
+        }
+
+        .option-btn:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .option-btn:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .option-btn:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .option-btn:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        #result-container {
+            display: none;
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #result-container h1 {
+            font-size: 3rem;
+            color: #26890c;
+            margin-bottom: 10px;
+        }
+
+        #score-text {
+            font-size: 1.5rem;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        #restart-btn {
+            background-color: #1368ce;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 5px 0 #0f51a1;
+        }
+
+        #restart-btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        /* Animações */
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .correct-anim {
+            animation: correctPulse 0.5s;
+        }
+
+        .wrong-anim {
+            animation: wrongShake 0.5s;
+        }
+
+        @keyframes correctPulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+                background-color: #4caf50;
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes wrongShake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-10px);
+                background-color: #f44336;
+            }
+
+            40%,
+            80% {
+                transform: translateX(10px);
+            }
+        }
+
+        /* Ajustes de Responsividade para Celulares */
+        @media (max-width: 600px) {
+            #options-container {
+                grid-template-columns: 1fr;
+                /* Muda para 1 coluna no celular */
+            }
+
+            .option-btn {
+                min-height: 80px;
+                /* Reduz um pouco a altura para caber melhor na tela */
+                padding: 15px;
+                font-size: 1.1rem;
+                /* Ajusta o tamanho da fonte */
+            }
+
+            #question-text {
+                font-size: 1.4rem;
+                /* Reduz o título da pergunta */
+            }
+
+            #result-container h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app-container">
+        <div id="quiz-container">
+            <div class="header">
+                <h1 id="question-text">Carregando pergunta...</h1>
+            </div>
+            <div id="options-container">
+                <button class="option-btn red" onclick="checkAnswer(0)" id="btn-0"></button>
+                <button class="option-btn blue" onclick="checkAnswer(1)" id="btn-1"></button>
+                <button class="option-btn green" onclick="checkAnswer(2)" id="btn-2"></button>
+                <button class="option-btn yellow" onclick="checkAnswer(3)" id="btn-3"></button>
+            </div>
+        </div>
+
+        <div id="result-container">
+            <h1 id="final-message">Fim de Jogo!</h1>
+            <div id="score-text">Você acertou <strong id="score">0</strong> de <span id="total">5</span>!</div>
+            <button id="restart-btn" onclick="restartQuiz()">Jogar Novamente 🎮</button>
+        </div>
+    </div>
+
+    <script>
+        // Estrutura de dados das questões
+        const questions = [
+            {
+                question: 'Olhe para o verbo destacado: "Estou <span class="highlight">jogando</span> com meus amigos". Em qual forma nominal ele está?',
+                options: ["Infinitivo", "Particípio", "Gerúndio", "Indicativo"],
+                correctAnswer: 2 // Índice do array (Verde)
+            },
+            {
+                question: 'Se um influenciador diz "Vídeo <span class="highlight">postado</span>!", a forma nominal destacada passa a ideia de que a ação foi:',
+                options: ["Totalmente concluída", "Interrompida no meio", "Planejada para o futuro", "Iniciada agora mesmo"],
+                correctAnswer: 0 // Índice do array (Vermelho)
+            },
+            {
+                question: 'Um usuário comentou: "Estou <span class="highlight">sorrido</span> de nervoso". Qual é o erro nessa frase?',
+                options: ["Deveria ser 'sorrir', pois a ação já terminou", "Não há erro, a frase está perfeita", "Deveria ser 'sorrindo' (Gerúndio), pois a ação está em curso", "Deveria ser 'sorrido' com dois 'Ds'"],
+                correctAnswer: 2 // Índice do array (Verde)
+            },
+            {
+                question: 'Quando o YouTube mostra o aviso "<span class="highlight">Carregando</span>...", o verbo destacado está classificado em qual forma nominal?',
+                options: ["Infinitivo, por terminar em -AR", "Particípio, por indicar uma ação concluída", "Gerúndio, por apresentar a terminação -NDO", "Tempo Passado, por indicar algo que já aconteceu"],
+                correctAnswer: 2 // Índice do array (Verde)
+            },
+            {
+                question: 'Na frase "É preciso <span class="highlight">estudar</span> com atenção", o verbo destacado termina com -AR. Em qual forma nominal ele se encontra?',
+                options: ["Gerúndio", "Infinitivo", "Particípio", "Tempo Futuro"],
+                correctAnswer: 1 // Índice do array (Azul)
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let canClick = true;
+
+        // Elementos da DOM
+        const questionText = document.getElementById("question-text");
+        const buttons = [
+            document.getElementById("btn-0"),
+            document.getElementById("btn-1"),
+            document.getElementById("btn-2"),
+            document.getElementById("btn-3")
+        ];
+        const quizContainer = document.getElementById("quiz-container");
+        const resultContainer = document.getElementById("result-container");
+        const scoreSpan = document.getElementById("score");
+        const totalSpan = document.getElementById("total");
+        const finalMessage = document.getElementById("final-message");
+
+        function loadQuestion() {
+            canClick = true;
+            const currentQ = questions[currentQuestionIndex];
+
+            // Re-aplicar animação na pergunta
+            questionText.parentElement.style.animation = 'none';
+            questionText.offsetHeight; // trigger reflow
+            questionText.parentElement.style.animation = 'slideDown 0.5s ease-out';
+
+            questionText.innerHTML = currentQ.question;
+
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].innerText = currentQ.options[i];
+                buttons[i].classList.remove("correct-anim", "wrong-anim");
+
+                // Re-aplicar animação nos botões
+                buttons[i].style.animation = 'none';
+                buttons[i].offsetHeight;
+                buttons[i].style.animation = `popIn 0.5s ease-out backwards ${i * 0.1}s`;
+            }
+        }
+
+        function checkAnswer(selectedIndex) {
+            if (!canClick) return;
+            canClick = false;
+
+            const currentQ = questions[currentQuestionIndex];
+            const selectedButton = buttons[selectedIndex];
+
+            if (selectedIndex === currentQ.correctAnswer) {
+                score++;
+                selectedButton.classList.add("correct-anim");
+            } else {
+                selectedButton.classList.add("wrong-anim");
+                // Mostra rapidamente qual era a certa
+                buttons[currentQ.correctAnswer].classList.add("correct-anim");
+            }
+
+            // Aguarda a animação terminar antes de passar a questão
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }, 1200);
+        }
+
+        function showResult() {
+            quizContainer.style.display = "none";
+            resultContainer.style.display = "block";
+
+            scoreSpan.innerText = score;
+            totalSpan.innerText = questions.length;
+
+            if (score === questions.length) {
+                finalMessage.innerText = "Perfeito! 🌟";
+            } else if (score >= 3) {
+                finalMessage.innerText = "Muito Bom! 👏";
+            } else {
+                finalMessage.innerText = "Continue Praticando! 💪";
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizContainer.style.display = "block";
+            resultContainer.style.display = "none";
+            loadQuestion();
+        }
+
+        // Iniciar o quiz ao carregar a página
+        window.onload = loadQuestion;
+    </script>
+</body>
+
+</html>
